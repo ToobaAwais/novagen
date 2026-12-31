@@ -1,0 +1,54 @@
+name: Build Windows app
+
+on:
+  push:
+    tags: ['explorer-v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Copy the app into the desktop wrapper
+        shell: bash
+        run: mkdir -p desktop/app && cp rnaseq-explorer/index.html desktop/app/index.html
+
+      - name: Install
+        working-directory: desktop
+        run: npm install --no-audit --no-fund
+
+      - name: Build the Windows installer
+        working-directory: desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npx electron-builder --win --publish never
+
+      - name: Checksum
+        shell: pwsh
+        working-directory: desktop/dist
+        run: (Get-FileHash NovaGen-RNA-seq-Explorer-Setup.exe -Algorithm SHA256).Hash | Out-File -Encoding ascii SHA256.txt
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || 'explorer-v1.0.0' }}
+          name: NovaGen RNA-seq Explorer for Windows
+          make_latest: true
+          body: |
+            Free RNA-seq results explorer by NovaGen. Load DESeq2, edgeR or limma results and get volcano plots, MA plots, data checks, a gene table and a report. Everything runs on your computer.
+
+            Download NovaGen-RNA-seq-Explorer-Setup.exe and run it. The installer is not code-signed yet, so Windows may show "Windows protected your PC": click More info, then Run anyway. SHA256.txt holds the checksum.
+
+            Prefer not to install? Use it in your browser: https://novagen-bio.com/rnaseq-explorer/
+          files: |
+            desktop/dist/NovaGen-RNA-seq-Explorer-Setup.exe
+            desktop/dist/SHA256.txt

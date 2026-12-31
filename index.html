@@ -851,6 +851,23 @@ footer a { color: var(--ink-soft); }
         <p class="prose">Open-source apps for analysis problems we see again and again. Free to use, validated against independent calculations, with the code on GitHub.</p>
       </div>
       <div class="tools">
+        <article class="tool" style="grid-column:1/-1">
+          <div class="tool-top">
+            <svg viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="var(--haem-wash)"/><path d="M12 40h28M14 40V12" stroke="var(--null)" stroke-width="1.6"/><circle cx="20" cy="22" r="2.6" fill="var(--haem)"/><circle cx="23" cy="30" r="2.6" fill="var(--haem)"/><circle cx="27" cy="36" r="2.4" fill="var(--null)"/><circle cx="31" cy="34" r="2.4" fill="var(--null)"/><circle cx="34" cy="26" r="2.6" fill="var(--eosin)"/><circle cx="37" cy="17" r="2.6" fill="var(--eosin)"/></svg>
+            <div><h3>RNA-seq Explorer <span style="font-size:.6em;vertical-align:middle;background:var(--eosin);color:#fff;padding:2px 8px;border-radius:9px;margin-left:6px">New</span></h3><p class="sub">For DESeq2, edgeR and limma results</p></div>
+          </div>
+          <p>Load your differential expression results and get a volcano plot, an MA plot, automatic data checks, a searchable gene table and a shareable report. It runs on your own computer, so your data is never uploaded.</p>
+          <ul class="checks">
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg>Interactive volcano and MA plots, export PNG or SVG</li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg>Data checks catch swapped columns, odd p-value patterns and extreme fold changes</li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg>Works in any browser, or download it for Windows</li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg>No account, no upload, works offline</li>
+          </ul>
+          <div class="actions">
+            <a class="btn solid" href="rnaseq-explorer/">Open in your browser</a>
+            <a class="btn line" href="https://github.com/ToobaAwais/novagen/releases/latest/download/NovaGen-RNA-seq-Explorer-Setup.exe">Download for Windows</a>
+          </div>
+        </article>
         <article class="tool">
           <div class="tool-top">
             <svg viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="var(--eosin-wash)"/><path d="M10 38c8 0 9-1 13-8s5-17 19-18" fill="none" stroke="var(--eosin)" stroke-width="2.6" stroke-linecap="round"/><path d="M10 32h32" stroke="var(--haem)" stroke-width="1.6" stroke-dasharray="3 3"/></svg>
@@ -995,7 +1012,7 @@ footer a { color: var(--ink-soft); }
   <div class="wrap">
     <span>© 2026 NovaGen. Working remotely with research teams worldwide.</span>
     <span class="foot-links foot-svc" aria-label="Services"><a href="rna-seq-analysis.html">RNA-seq analysis</a><a href="biomarker-discovery.html">Biomarker discovery</a><a href="tcga-geo-analysis.html">TCGA, GEO and multi-omics</a><a href="machine-learning-models.html">Machine learning models</a><a href="clinical-statistics.html">Clinical statistics</a></span>
-    <span class="foot-links"><a href="mailto:contact@novagen-bio.com">contact@novagen-bio.com</a><a href="blog.html">Blog</a><a href="privacy.html">Privacy</a><a href="https://www.linkedin.com/company/novagen-bio/" target="_blank" rel="noopener">LinkedIn</a></span>
+    <span class="foot-links"><a href="mailto:contact@novagen-bio.com">contact@novagen-bio.com</a><a href="blog.html">Blog</a><a href="rnaseq-explorer/">RNA-seq Explorer</a><a href="privacy.html">Privacy</a><a href="https://www.linkedin.com/company/novagen-bio/" target="_blank" rel="noopener">LinkedIn</a></span>
   </div>
 </footer>
 

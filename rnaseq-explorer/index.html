@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RNA-seq Explorer | Free tool by NovaGen</title>
+<meta name="description" content="Free RNA-seq results explorer. Load DESeq2, edgeR or limma results and get volcano plots, MA plots, automatic data checks and gene tables. Runs on your computer: your data is never uploaded.">
+<link rel="canonical" href="https://novagen-bio.com/rnaseq-explorer/">
+<meta property="og:title" content="RNA-seq Explorer, a free tool by NovaGen">
+<meta property="og:description" content="Volcano plots, MA plots, data checks and gene tables from your DESeq2, edgeR or limma results. Free, private, no coding.">
+<meta property="og:image" content="https://novagen-bio.com/rnaseq-explorer/preview.png">
+<style>
+:root{--paper:#f7f6fb;--surface:#fff;--ink:#1c1838;--soft:#57536f;--rule:#e3e0ee;--haem:#4a3da8;--haem-deep:#362b86;--haem-wash:#ece9f8;--eosin:#c93a6e;--eosin-wash:#fbe7ef;--null:#c4c0d6;--ok:#1f8a5b;--warn:#b26a00;--bad:#c0392b;
+--font:"Schibsted Grotesk","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 var(--font)}
+a{color:var(--haem)}
+button,select,input{font:inherit;color:inherit}
+.top{display:flex;align-items:center;gap:14px;padding:14px 28px;background:var(--surface);border-bottom:1px solid var(--rule);position:sticky;top:0;z-index:20}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.mark{width:34px;height:34px;border-radius:9px;background:var(--ink);display:flex;align-items:center;justify-content:center;gap:3px}
+.mark i{display:block;width:2.5px;border-radius:2px;background:#e2def6}.mark i:nth-child(even){background:var(--eosin)}
+.brand{font-weight:800;font-size:19px;letter-spacing:-.01em}
+.appname{font-weight:600;color:var(--soft);padding-left:12px;border-left:1px solid var(--rule)}
+.top .sp{flex:1}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--rule);background:var(--surface);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600;text-decoration:none;color:var(--ink);white-space:nowrap}
+.btn:hover{border-color:var(--haem)}
+.btn.primary{background:var(--haem);border-color:var(--haem);color:#fff}.btn.primary:hover{background:var(--haem-deep)}
+.btn.pink{background:var(--eosin);border-color:var(--eosin);color:#fff}
+.btn.sm{padding:5px 10px;font-size:13px;border-radius:8px}
+.wrap{max-width:1280px;margin:0 auto;padding:28px}
+/* start screen */
+.hero{display:grid;grid-template-columns:1.05fr 1fr;gap:40px;align-items:center;padding:30px 0 10px}
+.kicker{color:var(--eosin);font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+h1{font-size:44px;line-height:1.08;margin:10px 0 14px;letter-spacing:-.02em}
+h1 em{font-style:normal;color:var(--haem)}
+.lede{font-size:18px;color:var(--soft);margin:0 0 22px;max-width:540px}
+.drop{border:2px dashed #cfc9ea;border-radius:20px;background:var(--surface);padding:42px 28px;text-align:center;transition:.15s}
+.drop.over{border-color:var(--haem);background:var(--haem-wash)}
+.drop h3{margin:6px 0 4px;font-size:21px}
+.drop p{margin:0 0 20px;color:var(--soft)}
+.drop .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.drop small{display:block;margin-top:16px;color:var(--soft)}
+.feats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:34px 0 10px}
+.feat{background:var(--surface);border:1px solid var(--rule);border-radius:16px;padding:18px 20px}
+.feat b{display:block;margin-bottom:4px}
+.feat span{color:var(--soft);font-size:14px}
+.formats{margin-top:26px;background:var(--surface);border:1px solid var(--rule);border-radius:16px;padding:18px 22px;font-size:14px;color:var(--soft)}
+.formats code{background:var(--haem-wash);color:var(--haem-deep);padding:1px 6px;border-radius:5px;font-size:13px}
+/* app */
+.filebar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.filebar .name{font-weight:700;font-size:18px}
+.filebar .meta{color:var(--soft)}
+.layout{display:grid;grid-template-columns:290px 1fr;gap:22px;align-items:start}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:16px;padding:18px}
+.side .card{margin-bottom:16px}
+.card h4{margin:0 0 12px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:13px;font-weight:600;margin-bottom:4px}
+.field select,.field input[type=number],.field input[type=text],.field input[type=search]{width:100%;padding:7px 10px;border:1px solid var(--rule);border-radius:9px;background:#fff}
+.seg{display:flex;border:1px solid var(--rule);border-radius:9px;overflow:hidden}
+.seg button{flex:1;border:0;background:#fff;padding:6px 4px;cursor:pointer;font-size:13px;font-weight:600;color:var(--soft)}
+.seg button.on{background:var(--haem);color:#fff}
+.hint{font-size:12px;color:var(--soft);margin-top:4px}
+.err{color:var(--bad);font-size:13px;font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.stat{background:var(--surface);border:1px solid var(--rule);border-radius:16px;padding:14px 18px}
+.stat .v{font-size:28px;font-weight:800;letter-spacing:-.02em}
+.stat .l{font-size:13px;color:var(--soft)}
+.stat.up .v{color:var(--eosin)}.stat.down .v{color:var(--haem)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--rule);margin-bottom:0;flex-wrap:wrap}
+.tabs button{border:0;background:none;padding:10px 14px;cursor:pointer;font-weight:600;color:var(--soft);border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs button.on{color:var(--ink);border-color:var(--eosin)}
+.tabs .badge{display:inline-block;min-width:18px;padding:0 5px;margin-left:6px;border-radius:9px;background:var(--eosin-wash);color:var(--eosin);font-size:12px}
+.panel{display:none;background:var(--surface);border:1px solid var(--rule);border-top:0;border-radius:0 0 16px 16px;padding:18px}
+.panel.on{display:block}
+.ptools{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.ptools .sp{flex:1}
+.ptools .ttl{font-weight:700}
+.plot{position:relative}
+.plot canvas{display:block;cursor:crosshair}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;font-size:12.5px;line-height:1.45;padding:8px 10px;border-radius:8px;white-space:nowrap;display:none;z-index:5;box-shadow:0 6px 18px rgba(28,24,56,.25)}
+.tip b{font-size:13.5px}
+.howto{margin-top:12px;padding:12px 14px;background:var(--paper);border-radius:10px;font-size:14px;color:var(--soft)}
+.howto b{color:var(--ink)}
+.msg{padding:40px;text-align:center;color:var(--soft)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--soft);cursor:pointer;user-select:none;position:sticky;top:0;background:#fff}
+th.s::after{content:" \25BE"}th.s.asc::after{content:" \25B4"}
+tbody tr{cursor:pointer}tbody tr:hover{background:var(--paper)}
+tr.lab td:first-child{font-weight:700;color:var(--eosin)}
+.st{display:inline-block;padding:1px 9px;border-radius:10px;font-size:12px;font-weight:700}
+.st.up{background:var(--eosin-wash);color:var(--eosin)}.st.down{background:var(--haem-wash);color:var(--haem)}.st.ns{background:#f1f0f5;color:var(--soft)}
+.pager{display:flex;align-items:center;gap:10px;justify-content:flex-end;margin-top:10px;font-size:14px;color:var(--soft)}
+.checks{list-style:none;margin:0;padding:0}
+.checks li{display:flex;gap:12px;padding:12px 4px;border-bottom:1px solid var(--rule)}
+.checks li:last-child{border:0}
+.ic{flex:0 0 24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:13px;margin-top:1px}
+.ic.ok{background:var(--ok)}.ic.info{background:var(--haem)}.ic.warn{background:var(--warn)}.ic.bad{background:var(--bad)}
+.checks b{display:block}
+.checks span{color:var(--soft);font-size:14px}
+.csum{font-size:14px}
+.csum div{display:flex;justify-content:space-between;padding:3px 0}
+.cta{margin-top:22px;background:var(--ink);color:#fff;border-radius:18px;padding:24px 26px;display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center}
+.cta h3{margin:0 0 6px;font-size:21px}
+.cta p{margin:0;color:#cfcbe6;max-width:660px}
+.cta .row{display:flex;gap:10px;flex-wrap:wrap}
+.cta .btn{border-color:#3b3566}
+.cta .btn.ghost{background:transparent;color:#fff}
+footer{text-align:center;color:var(--soft);font-size:13px;padding:30px 20px 40px}
+.hidden{display:none!important}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:10px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:50}
+.toast.on{opacity:1}
+@media (max-width:900px){.hero{grid-template-columns:1fr}.layout{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.feats{grid-template-columns:1fr}.cta{grid-template-columns:1fr}.appname{display:none}h1{font-size:34px}.wrap{padding:18px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="https://novagen-bio.com" target="_blank" rel="noopener"><span class="mark"><i style="height:10px"></i><i style="height:18px"></i><i style="height:24px"></i><i style="height:13px"></i><i style="height:20px"></i></span><span class="brand">NovaGen</span></a>
+  <span class="appname">RNA-seq Explorer</span>
+  <span class="sp"></span>
+  <button class="btn sm hidden" id="topLoad">Load another file</button>
+  <a class="btn sm" href="https://novagen-bio.com" target="_blank" rel="noopener">novagen-bio.com</a>
+</header>
+
+<main class="wrap">
+<!-- START -->
+<section id="start">
+  <div class="hero">
+    <div>
+      <div class="kicker">Free tool by NovaGen</div>
+      <h1>See your RNA-seq results <em>clearly</em>, in seconds.</h1>
+      <p class="lede">Load your differential expression results from DESeq2, edgeR or limma. Get a volcano plot, an MA plot, automatic data checks, a searchable gene table and a report you can share. No coding needed.</p>
+      <div class="row" style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn primary" id="exBtn2">Try example data</button>
+        <a class="btn" href="#formats">What file do I need?</a>
+      </div>
+    </div>
+    <div class="drop" id="drop">
+      <svg width="54" height="54" viewBox="0 0 54 54" aria-hidden="true"><rect x="9" y="5" width="30" height="40" rx="5" fill="#ece9f8"/><rect x="15" y="11" width="30" height="40" rx="5" fill="#fff" stroke="#4a3da8" stroke-width="2"/><circle cx="23" cy="36" r="2.5" fill="#c4c0d6"/><circle cx="28" cy="30" r="2.5" fill="#4a3da8"/><circle cx="37" cy="24" r="2.5" fill="#c93a6e"/><circle cx="33" cy="38" r="2.5" fill="#c4c0d6"/><circle cx="21" cy="27" r="2.5" fill="#4a3da8"/></svg>
+      <h3>Drop your results file here</h3>
+      <p>CSV, TSV or TXT from DESeq2, edgeR or limma</p>
+      <div class="row">
+        <button class="btn primary" id="pickBtn">Choose file</button>
+        <button class="btn" id="exBtn">Try example</button>
+      </div>
+      <small>Your file is opened on your own computer. Nothing is uploaded.</small>
+      <input type="file" id="file" accept=".csv,.tsv,.txt,.tab,text/csv,text/plain" hidden>
+    </div>
+  </div>
+  <div class="feats">
+    <div class="feat"><b>Volcano and MA plots</b><span>Hover any dot to see the gene. Click to label it. Export PNG or SVG for slides and papers.</span></div>
+    <div class="feat"><b>Automatic data checks</b><span>Catches common problems: swapped columns, missing adjusted p-values, odd p-value patterns, extreme fold changes.</span></div>
+    <div class="feat"><b>Private by design</b><span>Everything runs on your computer. No account, no upload, works offline.</span></div>
+  </div>
+  <div class="formats" id="formats">
+    <b style="color:var(--ink)">What file do I need?</b> A table with one row per gene, saved as CSV or tab-separated text. The columns are found automatically:
+    <ul style="margin:8px 0 6px 18px;padding:0">
+      <li><b style="color:var(--ink)">DESeq2:</b> <code>baseMean</code> <code>log2FoldChange</code> <code>pvalue</code> <code>padj</code> (from <code>write.csv(as.data.frame(res), ...)</code>)</li>
+      <li><b style="color:var(--ink)">edgeR:</b> <code>logFC</code> <code>logCPM</code> <code>PValue</code> <code>FDR</code> (from <code>topTags(..., n = Inf)</code>)</li>
+      <li><b style="color:var(--ink)">limma / voom:</b> <code>logFC</code> <code>AveExpr</code> <code>P.Value</code> <code>adj.P.Val</code> (from <code>topTable(..., number = Inf)</code>)</li>
+    </ul>
+    Other column names work too: you can choose the columns yourself after loading. Excel files: save as CSV first. <a href="#" id="dlExample">Download the example file</a> to see the format.
+  </div>
+</section>
+
+<!-- APP -->
+<section id="app" class="hidden">
+  <div class="filebar"><span class="name" id="fname"></span><span class="meta" id="fmeta"></span></div>
+  <div class="layout">
+    <aside class="side">
+      <div class="card">
+        <h4>Cut-offs</h4>
+        <div class="field"><label for="padjCut">Adjusted p-value (FDR) below</label>
+          <select id="padjCut"><option value="0.001">0.001</option><option value="0.01">0.01</option><option value="0.05" selected>0.05</option><option value="0.1">0.1</option></select></div>
+        <div class="field"><label for="lfcCut">Absolute log2 fold change at least</label>
+          <input type="number" id="lfcCut" value="1" min="0" step="0.1"><div class="hint" id="lfcHint">1 = a 2-fold change</div></div>
+        <div class="field"><label>Volcano y-axis</label>
+          <div class="seg" id="ySeg"><button data-v="p" class="on">p-value</button><button data-v="padj">Adjusted p</button></div></div>
+        <div class="field"><label for="topN">Label top genes</label>
+          <select id="topN"><option value="0">None</option><option value="5">Top 5</option><option value="10" selected>Top 10</option><option value="20">Top 20</option></select></div>
+        <div class="field" style="margin:0"><label for="find">Find and label genes</label>
+          <input type="search" id="find" placeholder="e.g. TP53, MYC"><div class="hint">Separate several genes with commas. Or click dots and table rows.</div>
+          <button class="btn sm" id="clearLab" style="margin-top:8px">Clear labels</button></div>
+      </div>
+      <div class="card">
+        <h4>Columns</h4>
+        <div class="field"><label for="cGene">Gene</label><select id="cGene"></select></div>
+        <div class="field"><label for="cLfc">log2 fold change</label><select id="cLfc"></select></div>
+        <div class="field"><label for="cP">p-value</label><select id="cP"></select></div>
+        <div class="field"><label for="cPadj">Adjusted p-value</label><select id="cPadj"></select></div>
+        <div class="field" style="margin:0"><label for="cMean">Mean expression</label><select id="cMean"></select></div>
+        <div class="err" id="colErr" style="margin-top:10px"></div>
+      </div>
+      <div class="card">
+        <h4>Data checks</h4>
+        <div class="csum" id="csum"></div>
+        <button class="btn sm" style="margin-top:10px" data-go="checks">See details</button>
+      </div>
+    </aside>
+
+    <div>
+      <div class="stats">
+        <div class="stat"><div class="v" id="sTested">0</div><div class="l">Genes tested</div></div>
+        <div class="stat"><div class="v" id="sSig">0</div><div class="l">Significant</div></div>
+        <div class="stat up"><div class="v" id="sUp">0</div><div class="l">Up-regulated</div></div>
+        <div class="stat down"><div class="v" id="sDown">0</div><div class="l">Down-regulated</div></div>
+      </div>
+      <nav class="tabs" id="tabs">
+        <button data-t="volcano" class="on">Volcano plot</button>
+        <button data-t="ma">MA plot</button>
+        <button data-t="hist">p-value check</button>
+        <button data-t="genes">Gene table</button>
+        <button data-t="checks">Data checks<span class="badge" id="chkBadge"></span></button>
+        <button data-t="report">Report</button>
+      </nav>
+
+      <div class="panel on" id="p-volcano">
+        <div class="ptools"><span class="ttl">Volcano plot</span><span class="sp"></span><button class="btn sm" data-exp="volcano" data-f="png">PNG</button><button class="btn sm" data-exp="volcano" data-f="svg">SVG</button></div>
+        <div class="plot" id="pl-volcano"><canvas></canvas><div class="tip"></div></div>
+        <div class="howto"><b>How to read it:</b> each dot is a gene. Further right means higher in your first group, further left means lower. Higher up means stronger statistical evidence. Coloured dots pass both cut-offs. <a href="https://novagen-bio.com/blog-how-to-read-a-volcano-plot.html" target="_blank" rel="noopener">Read the full guide</a></div>
+      </div>
+      <div class="panel" id="p-ma">
+        <div class="ptools"><span class="ttl">MA plot</span><span class="sp"></span><button class="btn sm" data-exp="ma" data-f="png">PNG</button><button class="btn sm" data-exp="ma" data-f="svg">SVG</button></div>
+        <div class="plot" id="pl-ma"><canvas></canvas><div class="tip"></div></div>
+        <div class="msg hidden" id="maMsg">Your file has no mean-expression column (such as baseMean, logCPM or AveExpr), so the MA plot is not available. If the column has another name, choose it under Columns.</div>
+        <div class="howto"><b>How to read it:</b> average expression runs left to right, fold change up and down. Most genes should sit around zero. Big fold changes in genes with very low expression (far left) are less reliable.</div>
+      </div>
+      <div class="panel" id="p-hist">
+        <div class="ptools"><span class="ttl">p-value histogram</span><span class="sp"></span><button class="btn sm" data-exp="hist" data-f="png">PNG</button><button class="btn sm" data-exp="hist" data-f="svg">SVG</button></div>
+        <div class="plot" id="pl-hist"><canvas></canvas><div class="tip"></div></div>
+        <div class="howto" id="histNote"></div>
+      </div>
+      <div class="panel" id="p-genes">
+        <div class="ptools">
+          <div class="seg" id="tSeg" style="min-width:330px"><button data-v="sig" class="on">Significant</button><button data-v="up">Up</button><button data-v="down">Down</button><button data-v="all">All</button></div>
+          <input type="search" id="tq" placeholder="Search gene" style="padding:6px 10px;border:1px solid var(--rule);border-radius:9px">
+          <span class="sp"></span>
+          <button class="btn sm" id="csvSig">Significant genes CSV</button>
+          <button class="btn sm" id="csvAll">All genes CSV</button>
+        </div>
+        <div style="overflow:auto;max-height:620px"><table><thead><tr id="thead"></tr></thead><tbody id="tbody"></tbody></table></div>
+        <div class="pager"><span id="pinfo"></span><button class="btn sm" id="prev">Previous</button><button class="btn sm" id="next">Next</button></div>
+      </div>
+      <div class="panel" id="p-checks">
+        <ul class="checks" id="checks"></ul>
+      </div>
+      <div class="panel" id="p-report">
+        <h3 style="margin-top:4px">Download a report</h3>
+        <p style="color:var(--soft);max-width:640px">One file with your settings, the summary, the data checks, the volcano, MA and p-value plots, and the top up- and down-regulated genes. It opens in any web browser. To make a PDF, open it and print to PDF.</p>
+        <button class="btn primary" id="repBtn">Download report (HTML)</button>
+      </div>
+
+      <div class="cta">
+        <div><h3>Need the full analysis?</h3><p>NovaGen analyses RNA-seq from raw reads or count tables: quality control, differential expression, pathway analysis, publication-ready figures and a clear report of the findings.</p></div>
+        <div class="row"><a class="btn pink" href="https://novagen-bio.com" target="_blank" rel="noopener">novagen-bio.com</a><a class="btn ghost" href="mailto:contact@novagen-bio.com?subject=RNA-seq%20analysis%20enquiry%20(from%20RNA-seq%20Explorer)">contact@novagen-bio.com</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+<footer>NovaGen RNA-seq Explorer v1.0 &middot; Free for research and teaching &middot; Not for clinical use &middot; Your data stays on your computer<br>&copy; NovaGen &middot; <a href="https://novagen-bio.com" target="_blank" rel="noopener">novagen-bio.com</a> &middot; <a href="mailto:contact@novagen-bio.com">contact@novagen-bio.com</a></footer>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const C = {ink:'#1c1838', soft:'#57536f', rule:'#e3e0ee', grid:'#efedf6', axis:'#c4c0d6', up:'#c93a6e', down:'#4a3da8', ns:'#c4c0d6', wash:'#ece9f8'};
+const FONT = '"Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif';
+const S = {headers:[], rows:[], map:{}, genes:[], file:'', hasP:false, hasPadj:false, padjComputed:false,
+  set:{padj:0.05, lfc:1, y:'p', top:10}, labels:new Set(), find:[], tab:'volcano',
+  table:{f:'sig', sort:'padj', dir:1, page:0, q:''}, screen:{}, checks:[]};
+
+/* ---------- helpers ---------- */
+function esc(s){return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function toast(m){const t=$('#toast'); t.textContent=m; t.classList.add('on'); clearTimeout(toast.h); toast.h=setTimeout(()=>t.classList.remove('on'),2200);}
+function num(v){ if(v==null) return NaN; v=String(v).trim(); if(v===''||/^(na|nan|null|none|-|\.)$/i.test(v)) return NaN;
+  if(/^[+-]?inf(inity)?$/i.test(v)) return v[0]==='-'?-Infinity:Infinity; const x=Number(v); return isNaN(x)?NaN:x; }
+function fmtP(p){ if(!isFinite(p)) return 'NA'; if(p===0) return '0'; return p<1e-4 ? p.toExponential(2) : String(+p.toPrecision(3)); }
+function fmtN(v,d=2){ return isFinite(v) ? v.toFixed(d) : 'NA'; }
+function download(name, data, type){ const b = data instanceof Blob ? data : new Blob([data], {type}); const a=document.createElement('a');
+  a.href=URL.createObjectURL(b); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},1500); }
+function base(){ return (S.file||'results').replace(/\.[^.]+$/,'').replace(/[^\w.-]+/g,'_'); }
+function bh(ps){ const idx=[]; ps.forEach((p,i)=>{ if(isFinite(p)) idx.push([p,i]); }); idx.sort((a,b)=>a[0]-b[0]);
+  const m=idx.length, out=new Array(ps.length).fill(NaN); let prev=1;
+  for(let k=m-1;k>=0;k--){ const v=Math.min(prev, idx[k][0]*m/(k+1)); prev=v; out[idx[k][1]]=Math.min(1,v); } return out; }
+
+/* ---------- parsing ---------- */
+function parse(text){
+  text = text.replace(/^\uFEFF/, '');
+  const nl = text.indexOf('\n'), first = nl>-1 ? text.slice(0,nl) : text;
+  let delim=',', best=0; for(const d of ['\t',',',';']){ const c=first.split(d).length; if(c>best){best=c; delim=d;} }
+  const rows=[]; let row=[], f='', q=false;
+  for(let i=0;i<text.length;i++){ const ch=text[i];
+    if(q){ if(ch==='"'){ if(text[i+1]==='"'){ f+='"'; i++; } else q=false; } else f+=ch; }
+    else if(ch==='"') q=true;
+    else if(ch===delim){ row.push(f); f=''; }
+    else if(ch==='\n'){ row.push(f); rows.push(row); row=[]; f=''; }
+    else if(ch!=='\r') f+=ch; }
+  if(f!==''||row.length){ row.push(f); rows.push(row); }
+  const clean = rows.filter(r => r.length>1 || (r[0]||'').trim()!=='');
+  if(clean.length<2) throw new Error('The file looks empty or has only one row.');
+  let h = clean.shift().map(x=>x.trim());
+  if(clean[0].length===h.length+1) h=['gene', ...h];
+  h = h.map((x,i)=> x==='' ? (i===0?'gene':'column '+(i+1)) : x);
+  return {headers:h, rows:clean};
+}
+const norm = s => s.toLowerCase().replace(/[^a-z0-9]/g,'');
+const PAT = {
+  gene:['symbol','genesymbol','hgncsymbol','externalgenename','genename','gene','genes','geneid','ensemblgeneid','ensembl','id','name','feature','mirna','transcript','x','rownames','rowname'],
+  lfc:['log2foldchange','logfc','log2fc','lfc','log2fold','log2ratio','foldchangelog2','log2foldchangeshrunk'],
+  p:['pvalue','pval','p','rawp','pvalues'],
+  padj:['padj','fdr','adjpval','qvalue','qval','padjusted','adjp','fdrbh','adjustedpvalue','adjpvalue','bh'],
+  mean:['basemean','logcpm','aveexpr','avgexpr','meanexpr','averageexpression','avelogcpm','mean']
+};
+function detect(h){
+  const n=h.map(norm), m={};
+  for(const k of Object.keys(PAT)){ m[k]=-1; for(const p of PAT[k]){ const i=n.indexOf(p); if(i>-1){ m[k]=i; break; } } }
+  if(m.lfc<0){ let i=n.findIndex(x=>x.includes('logfc')||x.includes('log2')); if(i<0) i=n.findIndex(x=>x.includes('fold')||x==='fc'); if(i>-1) m.lfc=i; }
+  if(m.gene<0){ // first mostly non-numeric column
+    for(let j=0;j<h.length;j++){ let t=0,c=0; for(const r of S.rows.slice(0,50)){ if(r[j]!=null&&r[j]!==''){ t++; if(isNaN(num(r[j]))) c++; } } if(t && c/t>0.8){ m.gene=j; break; } }
+    if(m.gene<0) m.gene=0; }
+  return m;
+}
+
+/* ---------- build ---------- */
+function build(){
+  const m=S.map, G=[];
+  S.hasP = m.p>-1; S.hasPadj = m.padj>-1;
+  $('#colErr').textContent='';
+  if(m.lfc<0 || (!S.hasP && !S.hasPadj)){ S.genes=[];
+    $('#colErr').textContent = m.lfc<0 ? 'Choose the log2 fold change column.' : 'Choose a p-value or adjusted p-value column.'; return false; }
+  for(const r of S.rows){ G.push({id:(r[m.gene]??'').trim()||'(no name)', lfc:num(r[m.lfc]), p:S.hasP?num(r[m.p]):NaN, padj:S.hasPadj?num(r[m.padj]):NaN, mean:m.mean>-1?num(r[m.mean]):NaN}); }
+  S.padjComputed = false;
+  if(!S.hasPadj){ const a=bh(G.map(g=>g.p)); G.forEach((g,i)=>g.padj=a[i]); S.padjComputed=true; }
+  if(!S.hasP) S.set.y='padj';
+  S.genes=G; return true;
+}
+function classify(){
+  const {padj, lfc} = S.set; let up=0, down=0, tested=0;
+  for(const g of S.genes){
+    if(isFinite(g.padj) && isFinite(g.lfc)) tested++;
+    g.st = (isFinite(g.padj) && g.padj<padj && isFinite(g.lfc)) ? (g.lfc>=lfc ? 'up' : g.lfc<=-lfc ? 'down' : 'ns') : 'ns';
+    if(g.st==='up') up++; else if(g.st==='down') down++; }
+  S.n={tested, up, down, sig:up+down};
+  $('#sTested').textContent=tested.toLocaleString(); $('#sSig').textContent=(up+down).toLocaleString();
+  $('#sUp').textContent=up.toLocaleString(); $('#sDown').textContent=down.toLocaleString();
+}
+function topSet(){
+  const sig=S.genes.filter(g=>g.st!=='ns').sort((a,b)=>(a.padj-b.padj)||(Math.abs(b.lfc)-Math.abs(a.lfc)));
+  const set=new Set(sig.slice(0,S.set.top));
+  for(const g of S.genes){ if(S.labels.has(g.id)) set.add(g); }
+  if(S.find.length){ for(const g of S.genes){ if(S.find.includes(g.id.toLowerCase())) set.add(g); } }
+  return set;
+}
+
+/* ---------- checks ---------- */
+function runChecks(){
+  const G=S.genes, out=[], add=(level,title,text)=>out.push({level,title,text});
+  const h=S.headers, m=S.map, colName=i=>i>-1?h[i]:'none';
+  add('ok', `${G.length.toLocaleString()} genes loaded`, `Columns used: gene "${colName(m.gene)}", log2FC "${colName(m.lfc)}", p-value "${colName(m.p)}", adjusted p "${S.padjComputed?'calculated':colName(m.padj)}", mean "${colName(m.mean)}".`);
+  const badP=G.filter(g=>isFinite(g.p)&&(g.p<0||g.p>1)).length, badQ=G.filter(g=>isFinite(g.padj)&&(g.padj<0||g.padj>1)).length;
+  if(badP||badQ) add('bad','p-values outside 0 to 1',`${badP} raw and ${badQ} adjusted p-values are below 0 or above 1. p-values must lie between 0 and 1, so a column may be matched wrongly (for example the test statistic instead of the p-value).`);
+  else add('ok','p-values are in the valid range','All p-values lie between 0 and 1.');
+  if(S.hasP && S.hasPadj){ const k=G.filter(g=>isFinite(g.p)&&isFinite(g.padj)&&g.padj<g.p*(1-1e-9)).length;
+    if(k) add('warn','Adjusted p-values smaller than raw p-values',`In ${k.toLocaleString()} rows the adjusted p-value is smaller than the raw p-value. Correctly adjusted values are never smaller, so check that the two columns are not swapped.`);
+    else add('ok','Adjusted p-values are consistent','Every adjusted p-value is at least as large as its raw p-value.'); }
+  if(S.padjComputed) add('info','Adjusted p-values calculated for you','No adjusted p-value column was found, so the tool calculated Benjamini-Hochberg FDR values from the raw p-values.');
+  const naQ=G.filter(g=>!isFinite(g.padj)).length;
+  if(naQ){ const deseq = m.mean>-1 && norm(h[m.mean])==='basemean';
+    add('info',naQ===1?'1 gene has no adjusted p-value':`${naQ.toLocaleString()} genes have no adjusted p-value`, deseq ? 'This is normal in DESeq2: genes with very low counts or count outliers are set aside by independent filtering and get NA. They are shown as not significant.' : 'These genes have a missing value (NA) and are shown as not significant.'); }
+  const ids=new Map(); for(const g of G) ids.set(g.id,(ids.get(g.id)||0)+1);
+  const dups=[...ids].filter(([,c])=>c>1);
+  if(dups.length) add('warn',dups.length===1?'1 gene name appears more than once':`${dups.length.toLocaleString()} gene names appear more than once`,`For example: ${dups.slice(0,4).map(d=>d[0]).join(', ')}. Duplicates often come from converting IDs to gene symbols. Check them before reporting gene counts.`);
+  const L=G.map(g=>g.lfc).filter(isFinite);
+  if(L.length && L.every(v=>v>=0)) add('warn','All fold changes are positive','A log2 fold change is negative for genes that go down. If none are negative, this column may hold plain (not log2) fold changes. Check the column choice.');
+  const ext=L.filter(v=>Math.abs(v)>10).length;
+  if(ext) add('warn',ext===1?'1 gene has a log2 fold change above 10':`${ext.toLocaleString()} genes have a log2 fold change above 10`,'That is more than a 1,000-fold change. Such values usually come from genes with very few reads. Fold-change shrinkage (for example lfcShrink in DESeq2) gives more reliable rankings.');
+  // p-value histogram shape
+  const P=G.map(g=>S.hasP?g.p:g.padj).filter(v=>isFinite(v)&&v>=0&&v<=1);
+  if(P.length>200 && S.hasP){ const b=new Array(20).fill(0); for(const p of P) b[Math.min(19,Math.floor(p*20))]++;
+    const mid=b.slice(8,18).reduce((a,c)=>a+c,0)/10;
+    if(b[19] > 2*mid && b[19]>b[0]) add('warn','Many p-values pile up near 1','This pattern often appears when genes with very low counts were not filtered out before testing. Filtering them usually gives a cleaner result and more power.');
+    else if(b[0] < 0.8*mid) add('warn','Fewer small p-values than expected','The histogram dips near 0 and bulges elsewhere. This can point to variation the model does not account for (for example a batch effect) or to a problem with the model.');
+    else if(b[0] < 1.4*mid) add('info','The p-value histogram is nearly flat','This suggests few genes truly change between your groups, or the study has limited power to detect them.');
+    else add('ok','The p-value histogram looks healthy','A clear peak near 0 (genes that change) over a roughly flat spread (genes that do not).'); }
+  const {tested,sig}=S.n;
+  if(tested && sig===0) add('info','No genes pass the current cut-offs','Try a smaller fold-change cut-off or a less strict FDR. It is also possible that this comparison shows no strong differences.');
+  else if(tested && sig/tested>0.3) add('warn',`${Math.round(100*sig/tested)}% of tested genes are significant`,'That is unusually high. Check that the normalisation and the comparison (which groups are compared) are correct.');
+  if(sig && m.mean>-1 && norm(h[m.mean])==='basemean'){ const low=G.filter(g=>g.st!=='ns'&&g.mean<10).length;
+    if(low/sig>0.25) add('info',`${Math.round(100*low/sig)}% of significant genes have a mean count below 10`,'Results for genes with few reads are less reliable. Check these before choosing genes for follow-up.'); }
+  add('info','Know which group is which','A positive log2 fold change means higher in the first group of your comparison (for treated vs control: higher in treated). Confirm the direction before writing up results.');
+  S.checks=out;
+  const cnt={ok:0,info:0,warn:0,bad:0}; out.forEach(c=>cnt[c.level]++);
+  $('#csum').innerHTML = `<div><span>Passed</span><b style="color:var(--ok)">${cnt.ok}</b></div><div><span>Notes</span><b style="color:var(--haem)">${cnt.info}</b></div><div><span>Warnings</span><b style="color:var(--warn)">${cnt.warn}</b></div><div><span>Problems</span><b style="color:var(--bad)">${cnt.bad}</b></div>`;
+  const w=cnt.warn+cnt.bad; $('#chkBadge').textContent=w||''; $('#chkBadge').style.display=w?'':'none';
+  const sym={ok:'&#10003;',info:'i',warn:'!',bad:'&#10005;'}, order={bad:0,warn:1,info:2,ok:3};
+  $('#checks').innerHTML = [...out].sort((a,b)=>order[a.level]-order[b.level]).map(c=>`<li><span class="ic ${c.level}">${sym[c.level]}</span><div><b>${esc(c.title)}</b><span>${esc(c.text)}</span></div></li>`).join('');
+}
+
+/* ---------- painters ---------- */
+class CanvasP{ constructor(cv,w,h,scale){ const d=scale||window.devicePixelRatio||1; cv.width=Math.round(w*d); cv.height=Math.round(h*d); if(!scale){cv.style.width=w+'px'; cv.style.height=h+'px';}
+    this.c=cv.getContext('2d'); this.c.setTransform(d,0,0,d,0,0); this.c.fillStyle='#fff'; this.c.fillRect(0,0,w,h); }
+  font(o){ return `${o.weight||400} ${o.size||12}px ${FONT}`; }
+  rect(x,y,w,h,o={}){ const c=this.c; c.globalAlpha=o.alpha??1; if(o.fill){c.fillStyle=o.fill; c.fillRect(x,y,w,h);} if(o.stroke){c.strokeStyle=o.stroke; c.lineWidth=o.width||1; c.strokeRect(x,y,w,h);} c.globalAlpha=1; }
+  line(x1,y1,x2,y2,o={}){ const c=this.c; c.save(); c.strokeStyle=o.stroke||C.ink; c.lineWidth=o.width||1; c.setLineDash(o.dash||[]); c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2,y2); c.stroke(); c.restore(); }
+  circle(x,y,r,o={}){ const c=this.c; c.globalAlpha=o.alpha??1; c.beginPath(); c.arc(x,y,r,0,Math.PI*2); if(o.fill){c.fillStyle=o.fill; c.fill();} if(o.stroke){c.strokeStyle=o.stroke; c.lineWidth=o.width||1; c.stroke();} c.globalAlpha=1; }
+  text(s,x,y,o={}){ const c=this.c; c.save(); c.font=this.font(o); c.fillStyle=o.fill||C.ink; c.textAlign=o.anchor==='middle'?'center':o.anchor==='end'?'right':'left'; c.textBaseline=o.base==='middle'?'middle':'alphabetic'; c.translate(x,y); if(o.rotate) c.rotate(o.rotate*Math.PI/180); c.fillText(s,0,0); c.restore(); }
+  measure(s,o={}){ this.c.font=this.font(o); return this.c.measureText(s).width; }
+}
+class SvgP{ constructor(w,h){ this.w=w; this.h=h; this.a=[]; this.m=document.createElement('canvas').getContext('2d'); }
+  rect(x,y,w,h,o={}){ this.a.push(`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="${o.fill||'none'}"${o.alpha!=null?` fill-opacity="${o.alpha}"`:''}${o.stroke?` stroke="${o.stroke}" stroke-width="${o.width||1}"`:''}/>`); }
+  line(x1,y1,x2,y2,o={}){ this.a.push(`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${o.stroke||C.ink}" stroke-width="${o.width||1}"${o.dash?` stroke-dasharray="${o.dash.join(' ')}"`:''}/>`); }
+  circle(x,y,r,o={}){ this.a.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${o.fill||'none'}"${o.alpha!=null&&o.alpha<1?` fill-opacity="${o.alpha}"`:''}${o.stroke?` stroke="${o.stroke}" stroke-width="${o.width||1}"`:''}/>`); }
+  text(s,x,y,o={}){ const a=o.anchor==='middle'?'middle':o.anchor==='end'?'end':'start'; this.a.push(`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${o.size||12}" font-weight="${o.weight||400}" fill="${o.fill||C.ink}" text-anchor="${a}"${o.base==='middle'?' dominant-baseline="central"':''}${o.rotate?` transform="rotate(${o.rotate} ${x.toFixed(1)} ${y.toFixed(1)})"`:''}>${esc(s)}</text>`); }
+  measure(s,o={}){ this.m.font=`${o.weight||400} ${o.size||12}px ${FONT}`; return this.m.measureText(s).width; }
+  out(){ return `<svg xmlns="http://www.w3.org/2000/svg" width="${this.w}" height="${this.h}" viewBox="0 0 ${this.w} ${this.h}" font-family='Segoe UI, Arial, sans-serif'><rect width="100%" height="100%" fill="#fff"/>${this.a.join('')}</svg>`; }
+}
+
+/* ---------- plotting ---------- */
+function ticks(lo,hi,n=6){ if(!(hi>lo)) hi=lo+1; const st0=(hi-lo)/n, mag=Math.pow(10,Math.floor(Math.log10(st0))), e=st0/mag;
+  const st=(e>=7.5?10:e>=3.5?5:e>=1.5?2:1)*mag, t=[]; for(let v=Math.ceil(lo/st)*st; v<=hi+st*1e-9; v+=st) t.push(+v.toFixed(10)); return t; }
+function tk(v){ return Math.abs(v)<1e-9 ? '0' : String(+v.toPrecision(4)); }
+function frame(P,b,xr,yr,xl,yl){
+  const sx=v=>b.l+(v-xr[0])/(xr[1]-xr[0])*b.w, sy=v=>b.t+b.h-(v-yr[0])/(yr[1]-yr[0])*b.h;
+  for(const t of ticks(xr[0],xr[1],7)){ const x=sx(t); if(x<b.l-.5||x>b.l+b.w+.5) continue; P.line(x,b.t,x,b.t+b.h,{stroke:C.grid}); P.text(tk(t),x,b.t+b.h+18,{anchor:'middle',fill:C.soft}); }
+  for(const t of ticks(yr[0],yr[1],6)){ const y=sy(t); if(y<b.t-.5||y>b.t+b.h+.5) continue; P.line(b.l,y,b.l+b.w,y,{stroke:C.grid}); P.text(tk(t),b.l-8,y,{anchor:'end',base:'middle',fill:C.soft}); }
+  P.line(b.l,b.t+b.h,b.l+b.w,b.t+b.h,{stroke:C.axis}); P.line(b.l,b.t,b.l,b.t+b.h,{stroke:C.axis});
+  P.text(xl,b.l+b.w/2,b.t+b.h+44,{anchor:'middle',size:13,weight:600});
+  P.text(yl,b.l-46,b.t+b.h/2,{anchor:'middle',size:13,weight:600,rotate:-90});
+  return {sx,sy};
+}
+function legend(P,x,y){
+  const items=[['Up',C.up,S.n.up],['Down',C.down,S.n.down],['Not significant',C.ns,S.genes.length-S.n.sig]];
+  for(const [l,c,n] of items){ P.circle(x+5,y-4,5,{fill:c}); const s=`${l} (${n.toLocaleString()})`; P.text(s,x+15,y,{size:12.5,fill:C.ink}); x+=P.measure(s,{size:12.5})+34; }
+}
+function labelPts(P,items,b){
+  const placed=[], H=17;
+  const hit=(x,y,w)=>x<b.l||x+w>b.l+b.w||y<b.t||y+H>b.t+b.h||placed.some(q=>x<q.x+q.w&&x+w>q.x&&y<q.y+H&&y+H>q.y);
+  for(const it of items){ const w=P.measure(it.t,{size:12,weight:700})+8; let pos=null;
+    for(const r of [1,2,3.2,4.6]){ for(const [dx,dy] of [[8,-H/2],[-8-w,-H/2],[-w/2,-H-6],[-w/2,6],[10,-H-4],[-10-w,-H-4],[10,4],[-10-w,4]]){
+        const x=it.x+(dx<0?dx-(r-1)*14:dx+(r-1)*14), y=it.y+dy*(r>1?1+(r-1)*.6:1); if(!hit(x,y,w)){ pos={x,y,r}; break; } } if(pos) break; }
+    if(!pos) continue;
+    placed.push({x:pos.x,y:pos.y,w});
+    if(pos.r>1){ const cx=Math.max(pos.x,Math.min(it.x,pos.x+w)), cy=Math.max(pos.y,Math.min(it.y,pos.y+H)); P.line(it.x,it.y,cx,cy,{stroke:'#8d88a8',width:.8}); }
+    P.rect(pos.x,pos.y,w,H,{fill:'#fff',alpha:.88});
+    P.text(it.t,pos.x+4,pos.y+H/2+.5,{size:12,weight:700,base:'middle',fill:it.c}); }
+}
+function yval(g){ const v=(S.set.y==='p'&&S.hasP)?g.p:g.padj; return v>0 ? -Math.log10(v) : v===0 ? Infinity : NaN; }
+
+function drawVolcano(P,W,H,screen){
+  const pts=S.genes.filter(g=>isFinite(g.lfc)&&!isNaN(yval(g))&&yval(g)>=0);
+  const ys=pts.map(yval).filter(isFinite); let ymax=ys.length?Math.max(...ys):1; if(ymax<=0) ymax=1;
+  const capY=ymax*1.04, nCap=pts.filter(g=>yval(g)===Infinity).length;
+  let xm=0; for(const g of pts) xm=Math.max(xm,Math.abs(g.lfc)); xm=Math.max(xm*1.06, S.set.lfc*1.5, 2);
+  const b={l:64,t:42,w:W-64-22,h:H-42-60};
+  const usingP=S.set.y==='p'&&S.hasP;
+  const {sx,sy}=frame(P,b,[-xm,xm],[0,capY*1.03], 'log2 fold change', usingP?'-log10 p-value':'-log10 adjusted p-value');
+  // thresholds
+  if(S.set.lfc>0){ for(const s of [-1,1]){ const x=sx(s*S.set.lfc); P.line(x,b.t,x,b.t+b.h,{stroke:'#9b96b5',dash:[5,4]}); } }
+  let thr=null; if(usingP){ const sigP=S.genes.filter(g=>isFinite(g.padj)&&g.padj<S.set.padj&&isFinite(g.p)).map(g=>g.p); if(sigP.length) thr=-Math.log10(Math.max(...sigP)); }
+  else thr=-Math.log10(S.set.padj);
+  if(thr!=null && thr<capY*1.03){ const y=sy(thr); P.line(b.l,y,b.l+b.w,y,{stroke:'#9b96b5',dash:[5,4]}); P.text(`FDR ${S.set.padj}`,b.l+b.w-4,y-5,{anchor:'end',size:11,fill:C.soft}); }
+  const tops=topSet(), scr=[];
+  const order={ns:0,down:1,up:2}; const sorted=[...pts].sort((a,b)=>order[a.st]-order[b.st]);
+  for(const g of sorted){ const v=yval(g), x=sx(g.lfc), y=sy(v===Infinity?capY:v);
+    if(g.st==='ns') P.circle(x,y,2.4,{fill:C.ns,alpha:.55}); else P.circle(x,y,3,{fill:g.st==='up'?C.up:C.down,alpha:.82});
+    if(screen) scr.push([x,y,g]); }
+  const lab=[...tops].filter(g=>pts.includes(g)).map(g=>{ const v=yval(g); return {x:sx(g.lfc), y:sy(v===Infinity?capY:v), t:g.id, c:g.st==='up'?C.up:g.st==='down'?C.down:C.ink}; });
+  lab.forEach(l=>P.circle(l.x,l.y,4.6,{stroke:C.ink,width:1.3}));
+  labelPts(P,lab,b);
+  legend(P,b.l,22);
+  if(nCap) P.text(`${nCap} gene${nCap>1?'s':''} with p = 0 drawn at the top`,b.l+b.w,22,{anchor:'end',size:11.5,fill:C.soft});
+  if(screen) S.screen.volcano=scr;
+}
+function maX(g){ const m=S.map.mean; if(m<0) return NaN; const isBM=norm(S.headers[m])==='basemean'; return isBM ? (g.mean>0?Math.log10(g.mean):NaN) : g.mean; }
+function drawMA(P,W,H,screen){
+  const pts=S.genes.filter(g=>isFinite(g.lfc)&&isFinite(maX(g)));
+  let x0=Infinity,x1=-Infinity,ym=0; for(const g of pts){ const x=maX(g); x0=Math.min(x0,x); x1=Math.max(x1,x); ym=Math.max(ym,Math.abs(g.lfc)); }
+  const pad=(x1-x0)*.03||1; ym=Math.max(ym*1.06,S.set.lfc*1.5,2);
+  const b={l:64,t:42,w:W-64-22,h:H-42-60}, isBM=norm(S.headers[S.map.mean])==='basemean';
+  const {sx,sy}=frame(P,b,[x0-pad,x1+pad],[-ym,ym], isBM?'Mean expression (log10 baseMean)':`Mean expression (${S.headers[S.map.mean]})`,'log2 fold change');
+  P.line(b.l,sy(0),b.l+b.w,sy(0),{stroke:'#8d88a8'});
+  if(S.set.lfc>0) for(const s of [-1,1]){ const y=sy(s*S.set.lfc); P.line(b.l,y,b.l+b.w,y,{stroke:'#9b96b5',dash:[5,4]}); }
+  const order={ns:0,down:1,up:2}, scr=[];
+  for(const g of [...pts].sort((a,b)=>order[a.st]-order[b.st])){ const x=sx(maX(g)), y=sy(g.lfc);
+    if(g.st==='ns') P.circle(x,y,2.4,{fill:C.ns,alpha:.55}); else P.circle(x,y,3,{fill:g.st==='up'?C.up:C.down,alpha:.82});
+    if(screen) scr.push([x,y,g]); }
+  const lab=[...topSet()].filter(g=>isFinite(maX(g))&&isFinite(g.lfc)).map(g=>({x:sx(maX(g)),y:sy(g.lfc),t:g.id,c:g.st==='up'?C.up:g.st==='down'?C.down:C.ink}));
+  lab.forEach(l=>P.circle(l.x,l.y,4.6,{stroke:C.ink,width:1.3}));
+  labelPts(P,lab,b); legend(P,b.l,22);
+  if(screen) S.screen.ma=scr;
+}
+function drawHist(P,W,H,screen){
+  const useP=S.hasP, v=S.genes.map(g=>useP?g.p:g.padj).filter(x=>isFinite(x)&&x>=0&&x<=1), bins=new Array(20).fill(0);
+  for(const p of v) bins[Math.min(19,Math.floor(p*20))]++;
+  const mx=Math.max(...bins,1), b={l:72,t:30,w:W-72-22,h:H-30-60};
+  const {sx,sy}=frame(P,b,[0,1],[0,mx*1.08], useP?'p-value':'adjusted p-value','Number of genes');
+  const scr=[];
+  bins.forEach((c,i)=>{ const x=sx(i/20)+1, w=sx((i+1)/20)-sx(i/20)-2, y=sy(c); P.rect(x,y,w,b.t+b.h-y,{fill:i===0?C.up:'#b9b1e6'}); if(screen) scr.push([x+w/2,y,{bin:i,c}]); });
+  if(screen) S.screen.hist=scr;
+  $('#histNote').innerHTML = `<b>How to read it:</b> ${useP?'':'(your file has no raw p-values, so adjusted p-values are shown) '}genes that do not change give a flat spread of p-values. Genes that do change add a peak on the left, in the pink bar. A peak near 1 or a dip near 0 is a sign to check the analysis. <a href="https://novagen-bio.com/blog-raw-vs-adjusted-p-values.html" target="_blank" rel="noopener">Raw vs adjusted p-values</a>`;
+}
+const DRAW={volcano:drawVolcano, ma:drawMA, hist:drawHist};
+function plotSize(id){ const el=$('#pl-'+id); const w=Math.max(320,Math.min(1000,el.clientWidth||900)); return [w, Math.round(Math.min(600,Math.max(360,w*.6)))]; }
+function render(id){
+  if(!S.genes.length) return;
+  if(id==='ma'){ const none=S.map.mean<0; $('#maMsg').classList.toggle('hidden',!none); $('#pl-ma').classList.toggle('hidden',none); if(none) return; }
+  const [w,h]=plotSize(id), cv=$('#pl-'+id+' canvas'); DRAW[id](new CanvasP(cv,w,h),w,h,true);
+}
+function renderAll(){ if(S.tab in DRAW) render(S.tab); }
+
+/* hover + click */
+for(const id of ['volcano','ma','hist']){
+  const box=$('#pl-'+id), cv=box.querySelector('canvas'), tip=box.querySelector('.tip');
+  const near=e=>{ const r=cv.getBoundingClientRect(), mx=e.clientX-r.left, my=e.clientY-r.top; let best=null, bd=id==='hist'?1e9:64;
+    for(const s of S.screen[id]||[]){ const d=id==='hist'?Math.abs(s[0]-mx):(s[0]-mx)**2+(s[1]-my)**2; if(d<bd){bd=d; best=s;} } return [best,mx,my]; };
+  cv.addEventListener('mousemove',e=>{ const [s,mx,my]=near(e); if(!s){ tip.style.display='none'; return; }
+    if(id==='hist'){ const i=s[2].bin; tip.innerHTML=`<b>${(i/20).toFixed(2)} to ${((i+1)/20).toFixed(2)}</b><br>${s[2].c.toLocaleString()} genes`; }
+    else { const g=s[2]; tip.innerHTML=`<b>${esc(g.id)}</b><br>log2FC ${fmtN(g.lfc)}<br>p ${fmtP(g.p)} &middot; adj. p ${fmtP(g.padj)}${isFinite(g.mean)?`<br>mean ${fmtN(g.mean,1)}`:''}<br><span style="opacity:.7">Click to ${S.labels.has(g.id)?'remove label':'label'}</span>`; }
+    tip.style.display='block'; const tw=tip.offsetWidth; tip.style.left=Math.min(mx+14, cv.clientWidth-tw-4)+'px'; tip.style.top=(my+14)+'px'; });
+  cv.addEventListener('mouseleave',()=>tip.style.display='none');
+  if(id!=='hist') cv.addEventListener('click',e=>{ const [s]=near(e); if(!s) return; const g=s[2]; S.labels.has(g.id)?S.labels.delete(g.id):S.labels.add(g.id); render(id); renderTable(); });
+}
+
+/* ---------- table ---------- */
+const COLS=[['id','Gene'],['lfc','log2FC'],['mean','Mean'],['p','p-value'],['padj','Adj. p'],['st','Status']];
+function rowsFor(){ const t=S.table, q=t.q.trim().toLowerCase();
+  let r=S.genes.filter(g=> t.f==='all' ? true : t.f==='sig' ? g.st!=='ns' : g.st===t.f);
+  if(q) r=r.filter(g=>g.id.toLowerCase().includes(q));
+  const k=t.sort, d=t.dir, rank={up:0,down:1,ns:2};
+  r.sort((a,b)=>{ let x=a[k], y=b[k]; if(k==='id') return d*String(x).localeCompare(String(y)); if(k==='st'){x=rank[x]; y=rank[y];}
+    if(k==='lfc'&&d===-1){x=Math.abs(x); y=Math.abs(y);} const fx=isFinite(x), fy=isFinite(y); if(!fx&&!fy) return 0; if(!fx) return 1; if(!fy) return -1; return d*(x-y); });
+  return r; }
+function renderTable(){
+  if(!S.genes.length) return; const t=S.table, r=rowsFor(), per=50, pages=Math.max(1,Math.ceil(r.length/per)); t.page=Math.min(t.page,pages-1);
+  $('#thead').innerHTML=COLS.filter(c=>c[0]!=='mean'||S.map.mean>-1).map(([k,l])=>`<th data-k="${k}" class="${t.sort===k?'s'+(t.dir===1?' asc':''):''}">${l}${k==='lfc'&&t.sort==='lfc'&&t.dir===-1?' (size)':''}</th>`).join('');
+  const lab={up:'Up',down:'Down',ns:'Not sig.'};
+  $('#tbody').innerHTML=r.slice(t.page*per,t.page*per+per).map(g=>`<tr data-id="${esc(g.id)}" class="${S.labels.has(g.id)?'lab':''}"><td>${esc(g.id)}</td><td>${fmtN(g.lfc)}</td>${S.map.mean>-1?`<td>${fmtN(g.mean,1)}</td>`:''}<td>${fmtP(g.p)}</td><td>${fmtP(g.padj)}</td><td><span class="st ${g.st}">${lab[g.st]}</span></td></tr>`).join('') || `<tr><td colspan="6" style="text-align:center;color:var(--soft);padding:30px">No genes match.</td></tr>`;
+  $('#pinfo').textContent = r.length ? `${(t.page*per+1).toLocaleString()} to ${Math.min(r.length,(t.page+1)*per).toLocaleString()} of ${r.length.toLocaleString()} genes` : '';
+  $('#prev').disabled=t.page===0; $('#next').disabled=t.page>=pages-1;
+}
+$('#thead').addEventListener('click',e=>{ const k=e.target.closest('th')?.dataset.k; if(!k) return; const t=S.table;
+  if(t.sort===k) t.dir=-t.dir; else { t.sort=k; t.dir=(k==='lfc')?-1:1; } t.page=0; renderTable(); });
+$('#tbody').addEventListener('click',e=>{ const id=e.target.closest('tr')?.dataset.id; if(id==null) return; S.labels.has(id)?S.labels.delete(id):S.labels.add(id); renderTable(); toast(S.labels.has(id)?`${id} will be labelled on the plots`:`Label removed from ${id}`); });
+$('#prev').onclick=()=>{S.table.page--; renderTable();}; $('#next').onclick=()=>{S.table.page++; renderTable();};
+$('#tq').addEventListener('input',e=>{S.table.q=e.target.value; S.table.page=0; renderTable();});
+$('#tSeg').addEventListener('click',e=>{ const v=e.target.dataset.v; if(!v) return; $$('#tSeg button').forEach(b=>b.classList.toggle('on',b===e.target)); S.table.f=v; S.table.page=0; renderTable(); });
+
+/* ---------- exports ---------- */
+function csvOf(list){ const q=s=>/[",\n]/.test(s)?`"${s.replace(/"/g,'""')}"`:s;
+  const head=['gene','log2FoldChange','mean_expression','pvalue','padj'+(S.padjComputed?'_BH_calculated':''),'status'];
+  return [head.join(','), ...list.map(g=>[q(g.id), isFinite(g.lfc)?g.lfc:'NA', isFinite(g.mean)?g.mean:'NA', isFinite(g.p)?g.p:'NA', isFinite(g.padj)?g.padj:'NA', g.st==='up'?'up':g.st==='down'?'down':'not_significant'].join(','))].join('\n'); }
+$('#csvSig').onclick=()=>{ const l=S.genes.filter(g=>g.st!=='ns').sort((a,b)=>a.padj-b.padj); if(!l.length) return toast('No significant genes at these cut-offs'); download(base()+'_significant_genes.csv',csvOf(l),'text/csv'); };
+$('#csvAll').onclick=()=>download(base()+'_all_genes_annotated.csv',csvOf(S.genes),'text/csv');
+const EXPW=1200, EXPH=800;
+function svgOf(id){ const P=new SvgP(EXPW,EXPH); DRAW[id](P,EXPW,EXPH,false); return P.out(); }
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-exp]'); if(!b) return; const id=b.dataset.exp;
+  if(id==='ma'&&S.map.mean<0) return toast('Choose a mean-expression column first');
+  if(b.dataset.f==='svg') return download(`${base()}_${id}.svg`,svgOf(id),'image/svg+xml');
+  const cv=document.createElement('canvas'); DRAW[id](new CanvasP(cv,EXPW,EXPH,2),EXPW,EXPH,false); cv.toBlob(bl=>download(`${base()}_${id}.png`,bl)); });
+$('#repBtn').onclick=()=>{
+  const sig=S.genes.filter(g=>g.st!=='ns'), up=sig.filter(g=>g.st==='up').sort((a,b)=>a.padj-b.padj).slice(0,25), dn=sig.filter(g=>g.st==='down').sort((a,b)=>a.padj-b.padj).slice(0,25);
+  const tbl=(l,c)=>l.length?`<table><tr><th>Gene</th><th>log2FC</th><th>p-value</th><th>Adj. p</th></tr>${l.map(g=>`<tr><td style="color:${c};font-weight:700">${esc(g.id)}</td><td>${fmtN(g.lfc)}</td><td>${fmtP(g.p)}</td><td>${fmtP(g.padj)}</td></tr>`).join('')}</table>`:'<p>None at these cut-offs.</p>';
+  const lv={ok:['#1f8a5b','Passed'],info:['#4a3da8','Note'],warn:['#b26a00','Warning'],bad:['#c0392b','Problem']};
+  const html=`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>RNA-seq results report: ${esc(S.file)}</title><style>
+body{font:15px/1.55 "Segoe UI",Arial,sans-serif;color:#1c1838;max-width:980px;margin:0 auto;padding:36px}h1{margin:0 0 4px;font-size:28px}h2{margin:34px 0 10px;font-size:19px;border-bottom:2px solid #ece9f8;padding-bottom:6px}
+.m{color:#57536f}.g{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.s{border:1px solid #e3e0ee;border-radius:12px;padding:12px 14px}.s b{display:block;font-size:24px}
+table{border-collapse:collapse;width:100%;font-size:13.5px}th,td{padding:5px 8px;border-bottom:1px solid #e3e0ee;text-align:right}th:first-child,td:first-child{text-align:left}th{color:#57536f;font-size:12px;text-transform:uppercase}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:24px}.c{padding:8px 0;border-bottom:1px solid #eee}.c b{display:inline-block;min-width:76px}svg{width:100%;height:auto;border:1px solid #e3e0ee;border-radius:10px}
+.f{margin-top:40px;padding-top:14px;border-top:1px solid #e3e0ee;color:#57536f;font-size:13px}@media print{body{padding:0}h2{break-after:avoid}svg{break-inside:avoid}}</style></head><body>
+<h1>RNA-seq differential expression report</h1><div class="m">File: ${esc(S.file)} &middot; Created ${new Date().toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'})} with NovaGen RNA-seq Explorer</div>
+<h2>Summary</h2><div class="g"><div class="s">Genes tested<b>${S.n.tested.toLocaleString()}</b></div><div class="s">Significant<b>${S.n.sig.toLocaleString()}</b></div><div class="s">Up-regulated<b style="color:#c93a6e">${S.n.up.toLocaleString()}</b></div><div class="s">Down-regulated<b style="color:#4a3da8">${S.n.down.toLocaleString()}</b></div></div>
+<p class="m">Cut-offs: adjusted p-value below ${S.set.padj} and absolute log2 fold change at least ${S.set.lfc}.${S.padjComputed?' Adjusted p-values were calculated with the Benjamini-Hochberg method.':''}</p>
+<h2>Data checks</h2>${S.checks.map(c=>`<div class="c"><b style="color:${lv[c.level][0]}">${lv[c.level][1]}</b> <strong>${esc(c.title)}.</strong> <span class="m">${esc(c.text)}</span></div>`).join('')}
+<h2>Volcano plot</h2>${svgOf('volcano')}
+${S.map.mean>-1?`<h2>MA plot</h2>${svgOf('ma')}`:''}
+<h2>p-value histogram</h2>${svgOf('hist')}
+<h2>Top genes</h2><div class="two"><div><h3 style="color:#c93a6e">Up-regulated (top ${up.length})</h3>${tbl(up,'#c93a6e')}</div><div><h3 style="color:#4a3da8">Down-regulated (top ${dn.length})</h3>${tbl(dn,'#4a3da8')}</div></div>
+<div class="f">Made with NovaGen RNA-seq Explorer, a free tool for research and teaching (not for clinical use). This report summarises the results file as provided; it does not re-run the analysis.<br>Need a full RNA-seq analysis? novagen-bio.com &middot; contact@novagen-bio.com</div></body></html>`;
+  download(base()+'_report.html',html,'text/html'); toast('Report downloaded'); };
+
+/* ---------- controls ---------- */
+function fillCols(){ const opts=(none)=>(none?'<option value="-1">(none)</option>':'')+S.headers.map((h,i)=>`<option value="${i}">${esc(h)}</option>`).join('');
+  $('#cGene').innerHTML=opts(false); $('#cLfc').innerHTML=opts(true); $('#cP').innerHTML=opts(true); $('#cPadj').innerHTML=opts(true); $('#cMean').innerHTML=opts(true);
+  $('#cGene').value=S.map.gene; $('#cLfc').value=S.map.lfc; $('#cP').value=S.map.p; $('#cPadj').value=S.map.padj; $('#cMean').value=S.map.mean; }
+function refresh(){ if(!build()){ ['sTested','sSig','sUp','sDown'].forEach(i=>$('#'+i).textContent='0'); S.checks=[]; S.screen={};
+    $('#csum').innerHTML='<span class="err">Choose the columns above to start.</span>'; $('#checks').innerHTML='<li><span class="ic bad">&#10005;</span><div><b>Columns needed</b><span>'+esc($('#colErr').textContent)+'</span></div></li>';
+    $('#chkBadge').textContent=''; $('#chkBadge').style.display='none'; $$('.plot canvas').forEach(c=>{c.width=0;c.height=0;c.style.height='0px';}); $('#tbody').innerHTML=''; $('#pinfo').textContent=''; return; }
+  $$('#ySeg button').forEach(b=>{ b.classList.toggle('on',b.dataset.v===S.set.y); b.disabled = b.dataset.v==='p' && !S.hasP; });
+  classify(); runChecks(); renderAll(); renderTable(); }
+function update(){ if(!S.genes.length) return; classify(); runChecks(); renderAll(); renderTable(); }
+[['cGene','gene'],['cLfc','lfc'],['cP','p'],['cPadj','padj'],['cMean','mean']].forEach(([id,k])=>$('#'+id).addEventListener('change',e=>{ S.map[k]=+e.target.value; if(k==='p'&&S.map.p>-1&&S.set.y==='padj'&&!S.hasP) S.set.y='p'; refresh(); }));
+$('#padjCut').onchange=e=>{ S.set.padj=+e.target.value; update(); };
+$('#lfcCut').oninput=e=>{ const v=Math.max(0,+e.target.value||0); S.set.lfc=v; $('#lfcHint').textContent = v===0?'0 = any change':`${v} = a ${+Math.pow(2,v).toFixed(2)}-fold change`; update(); };
+$('#ySeg').addEventListener('click',e=>{ const v=e.target.dataset.v; if(!v||e.target.disabled) return; S.set.y=v; $$('#ySeg button').forEach(b=>b.classList.toggle('on',b===e.target)); renderAll(); });
+$('#topN').onchange=e=>{ S.set.top=+e.target.value; renderAll(); };
+$('#find').addEventListener('input',e=>{ S.find=e.target.value.split(/[,;\s]+/).map(s=>s.trim().toLowerCase()).filter(Boolean); renderAll(); });
+$('#find').addEventListener('change',()=>{ if(!S.find.length) return; const found=S.genes.filter(g=>S.find.includes(g.id.toLowerCase())).length; if(!found) toast('Gene not found. Check the spelling or the gene column.'); });
+$('#clearLab').onclick=()=>{ S.labels.clear(); S.find=[]; $('#find').value=''; renderAll(); renderTable(); };
+$('#tabs').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b) go(b.dataset.t); });
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-go]'); if(b) go(b.dataset.go); });
+function go(t){ S.tab=t; $$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t)); $$('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+t)); renderAll(); }
+let rz; window.addEventListener('resize',()=>{ clearTimeout(rz); rz=setTimeout(renderAll,150); });
+
+/* ---------- loading ---------- */
+function load(text,name){
+  try{ const r=parse(text); S.headers=r.headers; S.rows=r.rows; }
+  catch(err){ toast(err.message||'Could not read this file'); return; }
+  S.file=name; S.labels.clear(); S.find=[]; $('#find').value=''; S.map=detect(S.headers); S.set.y='p'; S.table.page=0; S.table.q=''; $('#tq').value='';
+  fillCols();
+  $('#start').classList.add('hidden'); $('#app').classList.remove('hidden'); $('#topLoad').classList.remove('hidden');
+  $('#fname').textContent=name; $('#fmeta').textContent=`${S.rows.length.toLocaleString()} rows, ${S.headers.length} columns`;
+  window.scrollTo(0,0); go('volcano'); refresh();
+}
+function readFile(f){ if(!f) return; if(/\.(xlsx?|xlsm)$/i.test(f.name)) return toast('Excel files: open in Excel and save as CSV first.');
+  const rd=new FileReader(); rd.onload=()=>load(rd.result,f.name); rd.onerror=()=>toast('Could not read this file'); rd.readAsText(f); }
+$('#pickBtn').onclick=()=>$('#file').click(); $('#topLoad').onclick=()=>$('#file').click();
+$('#file').onchange=e=>{ readFile(e.target.files[0]); e.target.value=''; };
+const dz=$('#drop');
+['dragenter','dragover'].forEach(ev=>document.addEventListener(ev,e=>{ e.preventDefault(); dz.classList.add('over'); }));
+['dragleave','drop'].forEach(ev=>document.addEventListener(ev,e=>{ e.preventDefault(); if(ev==='drop'||e.target===dz) dz.classList.remove('over'); }));
+document.addEventListener('drop',e=>{ const f=e.dataTransfer?.files?.[0]; if(f) readFile(f); });
+
+/* ---------- example data (simulated) ---------- */
+function exampleCSV(){
+  let s=20240611; const rnd=()=>{ s|=0; s=s+0x6D2B79F5|0; let t=Math.imul(s^s>>>15,1|s); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; };
+  const gauss=()=>{ let u=0; while(!u) u=rnd(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*rnd()); };
+  const erfc=x=>{ const z=Math.abs(x), t=1/(1+.5*z); const r=t*Math.exp(-z*z-1.26551223+t*(1.00002368+t*(.37409196+t*(.09678418+t*(-.18628806+t*(.27886807+t*(-1.13520398+t*(1.48851587+t*(-.82215223+t*.17087277))))))))); return x>=0?r:2-r; };
+  const N=14000, G=[];
+  for(let i=0;i<N;i++){ const bm=Math.max(1.5,Math.pow(10,2.1+0.85*gauss())), de=rnd()<0.12, tr=de?(rnd()<0.55?1:-1)*(0.25+Math.abs(gauss())*1.1):0;
+    const se=Math.sqrt(0.09+9/bm), l=tr+gauss()*se, st=l/se, p=Math.max(erfc(Math.abs(st)/Math.SQRT2),1e-300);
+    G.push({id:'Gene_'+String(i+1).padStart(5,'0'), bm, l, se, st, p}); }
+  const keep=G.map(g=>g.bm>=2.5?g.p:NaN), q=bh(keep);
+  return 'gene,baseMean,log2FoldChange,lfcSE,stat,pvalue,padj\n'+G.map((g,i)=>[g.id,g.bm.toFixed(2),g.l.toFixed(4),g.se.toFixed(4),g.st.toFixed(3),g.p.toPrecision(4),isFinite(q[i])?q[i].toPrecision(4):'NA'].join(',')).join('\n');
+}
+$('#exBtn').onclick=$('#exBtn2').onclick=()=>{ load(exampleCSV(),'example_simulated_deseq2.csv'); toast('Simulated example data loaded'); };
+$('#dlExample').onclick=e=>{ e.preventDefault(); download('example_simulated_deseq2.csv',exampleCSV(),'text/csv'); };
+</script>
+</body>
+</html>

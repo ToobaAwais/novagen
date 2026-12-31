@@ -1,0 +1,37 @@
+{
+  "name": "novagen-rnaseq-explorer",
+  "productName": "NovaGen RNA-seq Explorer",
+  "version": "1.0.0",
+  "description": "Free RNA-seq results explorer by NovaGen: volcano plots, MA plots, data checks and gene tables.",
+  "author": "NovaGen <contact@novagen-bio.com>",
+  "homepage": "https://novagen-bio.com/rnaseq-explorer/",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win --publish never"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.novagen.rnaseqexplorer",
+    "productName": "NovaGen RNA-seq Explorer",
+    "copyright": "NovaGen",
+    "files": ["main.js", "app/**", "build/icon.png"],
+    "directories": { "output": "dist", "buildResources": "build" },
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "NovaGen RNA-seq Explorer",
+      "artifactName": "NovaGen-RNA-seq-Explorer-Setup.exe"
+    }
+  }
+}
